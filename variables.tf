@@ -123,10 +123,50 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.redis_caches : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.redis_caches : (
         v.zones == null || (alltrue([for x in v.zones : length(x) > 0]))
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.redis_caches : (
+        contains(["C", "P"], v.family)
+      )
+    ])
+    error_message = "must be one of: C, P"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.redis_caches : (
+        contains(["Basic", "Premium", "Standard"], v.sku_name)
+      )
+    ])
+    error_message = "must be one of: Basic, Premium, Standard"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.redis_caches : (
+        v.minimum_tls_version == null || (contains(["1.2"], v.minimum_tls_version))
+      )
+    ])
+    error_message = "must be one of: 1.2"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.redis_caches : (
+        v.redis_configuration == null || (v.redis_configuration.maxmemory_policy == null || (contains(["allkeys-lfu", "allkeys-lru", "allkeys-random", "noeviction", "volatile-lru", "volatile-lfu", "volatile-random", "volatile-ttl"], v.redis_configuration.maxmemory_policy)))
+      )
+    ])
+    error_message = "must be one of: allkeys-lfu, allkeys-lru, allkeys-random, noeviction, volatile-lru, volatile-lfu, volatile-random, volatile-ttl"
   }
   validation {
     condition = alltrue([
@@ -163,6 +203,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.redis_caches : (
+        v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.redis_caches : (
         v.replicas_per_primary == null || (v.replicas_per_primary >= 1 && v.replicas_per_primary <= 3)
       )
     ])
@@ -184,6 +232,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 18 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
