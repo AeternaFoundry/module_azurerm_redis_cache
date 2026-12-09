@@ -46,6 +46,11 @@ Optional:
         - rdb_backup_max_snapshot_count (optional)
         - rdb_storage_connection_string (optional)
         - storage_account_subscription_id (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -94,6 +99,12 @@ EOT
       rdb_backup_max_snapshot_count           = optional(number)
       rdb_storage_connection_string           = optional(string)
       storage_account_subscription_id         = optional(string)
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {

@@ -59,5 +59,15 @@ resource "azurerm_redis_cache" "redis_caches" {
       storage_account_subscription_id         = redis_configuration.value.storage_account_subscription_id
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
