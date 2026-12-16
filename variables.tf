@@ -60,18 +60,18 @@ EOT
     name                               = string
     resource_group_name                = string
     sku_name                           = string
-    tags                               = optional(map(string))
-    subnet_id                          = optional(string)
-    shard_count                        = optional(number)
-    replicas_per_primary               = optional(number)
-    replicas_per_master                = optional(number)
+    access_keys_authentication_enabled = optional(bool)
+    minimum_tls_version                = optional(string)
+    non_ssl_port_enabled               = optional(bool)
     private_static_ip_address          = optional(string)
     public_network_access_enabled      = optional(bool)
-    tenant_settings                    = optional(map(string))
-    non_ssl_port_enabled               = optional(bool)
-    minimum_tls_version                = optional(string)
-    access_keys_authentication_enabled = optional(bool)
     redis_version                      = optional(string)
+    replicas_per_master                = optional(number)
+    replicas_per_primary               = optional(number)
+    shard_count                        = optional(number)
+    subnet_id                          = optional(string)
+    tags                               = optional(map(string))
+    tenant_settings                    = optional(map(string))
     zones                              = optional(set(string))
     identity = optional(object({
       identity_ids = optional(set(string))
@@ -107,6 +107,14 @@ EOT
       update = optional(string)
     }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.redis_caches : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
   validation {
     condition = alltrue([
       for k, v in var.redis_caches : (
@@ -153,7 +161,7 @@ EOT
         contains(["C", "P"], v.family)
       )
     ])
-    error_message = "must be one of: C, P"
+    error_message = "must be one of: \"C\", \"P\""
   }
   validation {
     condition = alltrue([
@@ -161,7 +169,7 @@ EOT
         contains(["Basic", "Premium", "Standard"], v.sku_name)
       )
     ])
-    error_message = "must be one of: Basic, Premium, Standard"
+    error_message = "must be one of: \"Basic\", \"Premium\", \"Standard\""
   }
   validation {
     condition = alltrue([
@@ -169,7 +177,15 @@ EOT
         v.minimum_tls_version == null || (contains(["1.2"], v.minimum_tls_version))
       )
     ])
-    error_message = "must be one of: 1.2"
+    error_message = "must be one of: \"1.2\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.redis_caches : (
+        v.subnet_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.subnet_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -177,7 +193,7 @@ EOT
         v.redis_configuration == null || (v.redis_configuration.maxmemory_policy == null || (contains(["allkeys-lfu", "allkeys-lru", "allkeys-random", "noeviction", "volatile-lru", "volatile-lfu", "volatile-random", "volatile-ttl"], v.redis_configuration.maxmemory_policy)))
       )
     ])
-    error_message = "must be one of: allkeys-lfu, allkeys-lru, allkeys-random, noeviction, volatile-lru, volatile-lfu, volatile-random, volatile-ttl"
+    error_message = "must be one of: \"allkeys-lfu\", \"allkeys-lru\", \"allkeys-random\", \"noeviction\", \"volatile-lru\", \"volatile-lfu\", \"volatile-random\", \"volatile-ttl\""
   }
   validation {
     condition = alltrue([
@@ -185,7 +201,7 @@ EOT
         v.redis_configuration == null || (v.redis_configuration.data_persistence_authentication_method == null || (contains(["SAS", "ManagedIdentity"], v.redis_configuration.data_persistence_authentication_method)))
       )
     ])
-    error_message = "must be one of: SAS, ManagedIdentity"
+    error_message = "must be one of: \"SAS\", \"ManagedIdentity\""
   }
   validation {
     condition = alltrue([
@@ -217,7 +233,15 @@ EOT
         v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+    error_message = "must be one of: \"UserAssigned\", \"SystemAssigned\", \"SystemAssigned, UserAssigned\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.redis_caches : (
+        v.identity == null || (v.identity.identity_ids == null || (alltrue([for x in v.identity.identity_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -233,7 +257,7 @@ EOT
         v.redis_version == null || (contains(["4", "6"], v.redis_version))
       )
     ])
-    error_message = "must be one of: 4, 6"
+    error_message = "must be one of: \"4\", \"6\""
   }
   validation {
     condition = alltrue([
@@ -243,6 +267,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 

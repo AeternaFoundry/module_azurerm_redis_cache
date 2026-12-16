@@ -7,18 +7,18 @@ resource "azurerm_redis_cache" "redis_caches" {
   name                               = each.value.name
   resource_group_name                = each.value.resource_group_name
   sku_name                           = each.value.sku_name
-  tags                               = each.value.tags
-  subnet_id                          = each.value.subnet_id
-  shard_count                        = each.value.shard_count
-  replicas_per_primary               = each.value.replicas_per_primary
-  replicas_per_master                = each.value.replicas_per_master
+  access_keys_authentication_enabled = each.value.access_keys_authentication_enabled
+  minimum_tls_version                = each.value.minimum_tls_version
+  non_ssl_port_enabled               = each.value.non_ssl_port_enabled
   private_static_ip_address          = each.value.private_static_ip_address
   public_network_access_enabled      = each.value.public_network_access_enabled
-  tenant_settings                    = each.value.tenant_settings
-  non_ssl_port_enabled               = each.value.non_ssl_port_enabled
-  minimum_tls_version                = each.value.minimum_tls_version
-  access_keys_authentication_enabled = each.value.access_keys_authentication_enabled
   redis_version                      = each.value.redis_version
+  replicas_per_master                = each.value.replicas_per_master
+  replicas_per_primary               = each.value.replicas_per_primary
+  shard_count                        = each.value.shard_count
+  subnet_id                          = each.value.subnet_id
+  tags                               = each.value.tags
+  tenant_settings                    = each.value.tenant_settings
   zones                              = each.value.zones
 
   dynamic "identity" {
