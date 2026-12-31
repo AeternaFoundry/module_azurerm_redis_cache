@@ -206,6 +206,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.redis_caches : (
+        v.redis_configuration == null || (v.redis_configuration.rdb_backup_frequency == null || (contains([15, 30, 60, 360, 720, 1440], v.redis_configuration.rdb_backup_frequency)))
+      )
+    ])
+    error_message = "must be one of: 15, 30, 60, 360, 720, 1440"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.redis_caches : (
         v.redis_configuration == null || (v.redis_configuration.storage_account_subscription_id == null || (can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", v.redis_configuration.storage_account_subscription_id))))
       )
     ])
@@ -267,6 +275,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
